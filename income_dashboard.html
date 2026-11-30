@@ -238,6 +238,16 @@ const KAKOBUY_REBATES = [
 ];
 // 代理渠道月度下单预估（按月份筛选；人民币按汇率换算）
 const KAKOBUY_MONTH_CHANNELS = {
+  "2026-10": {
+    fx: 6.7,
+    note: "10月推广结算（实际回款）· 汇率×6.7 · 不并入店铺应收",
+    channels: [
+      {channel:"kakobuy1", usd:8324, note:"10月推广结算"},
+      {channel:"kakobuy2", usd:400, note:"10月推广结算"},
+      {channel:"hipobuy", usd:180, note:"10月推广结算"},
+      {channel:"oopbuy", usd:250, note:"10月推广结算"}
+    ]
+  },
   "2026-11": {
     fx: 6.7,
     note: "11月下单预估 · 汇率×6.7",
@@ -537,16 +547,16 @@ function getKakoMonthPack(ym) {
   if (conf && conf.channels && conf.channels.length) {
     const fx = conf.fx || 6.7;
     const rows = conf.channels.map(c => {
-      const usd = Math.round((Number(c.count||0) * Number(c.unitUsd||0)) * 100) / 100;
+      let usd, count = c.count, unitUsd = c.unitUsd, note = c.note;
+      if (c.usd != null) {
+        usd = Math.round(Number(c.usd) * 100) / 100;
+        note = note || `${c.channel} 结算 $${usd}`;
+      } else {
+        usd = Math.round((Number(c.count||0) * Number(c.unitUsd||0)) * 100) / 100;
+        note = note || `${c.channel} ${c.count}×$${c.unitUsd}`;
+      }
       const amount = Math.round(usd * fx * 100) / 100;
-      return {
-        channel: c.channel,
-        count: c.count,
-        unitUsd: c.unitUsd,
-        usd,
-        amount,
-        note: c.note || `${c.channel} ${c.count}×$${c.unitUsd}`
-      };
+      return { channel: c.channel, count: count != null ? count : null, unitUsd: unitUsd != null ? unitUsd : null, usd, amount, note };
     });
     const usd = Math.round(rows.reduce((s,r)=>s+r.usd,0)*100)/100;
     const cny = Math.round(rows.reduce((s,r)=>s+r.amount,0)*100)/100;
