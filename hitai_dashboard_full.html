@@ -89,6 +89,9 @@ footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
       <option value="0">未入库</option>
       <option value="">全部入库</option>
     </select>
+    <select class="filter" id="monthFilter" title="按月查看报表" style="background:#ecfeff;border-color:#a5f3fc;font-weight:600">
+      <option value="">选择月份</option>
+    </select>
     <select class="filter" id="dateRange">
       <option value="all">全部</option>
       <option value="month" selected>本月</option>
@@ -522,6 +525,43 @@ function monthBounds(d){
   const end = new Date(d.getFullYear(), d.getMonth()+1, 0);
   return [fmtDate(start), fmtDate(end)];
 }
+function availableMonths(){
+  const set = new Set();
+  for (const o of ALL_ORDERS) {
+    const m = (o.orderTime || '').slice(0,7);
+    if (m) set.add(m);
+  }
+  return Array.from(set).sort().reverse();
+}
+function monthLabel(ym){
+  const [y, m] = ym.split('-');
+  return `${y}年${Number(m)}月`;
+}
+function fillMonthFilter(selected){
+  const sel = document.getElementById('monthFilter');
+  const months = availableMonths();
+  sel.innerHTML = '<option value="">选择月份</option>' +
+    months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+  if (selected && months.includes(selected)) sel.value = selected;
+}
+function setMonthRange(ym){
+  if (!ym) return;
+  const [y, m] = ym.split('-').map(Number);
+  const start = new Date(y, m-1, 1);
+  const end = new Date(y, m, 0);
+  document.getElementById('startDate').value = fmtDate(start);
+  document.getElementById('endDate').value = fmtDate(end);
+  document.getElementById('dateRange').value = 'custom';
+  document.getElementById('monthFilter').value = ym;
+}
+
+document.getElementById('monthFilter').addEventListener('change', (e) => {
+  const ym = e.target.value;
+  if (!ym) return;
+  setMonthRange(ym);
+  applyFilter();
+});
+
 document.getElementById('dateRange').addEventListener('change', (e) => {
   const v = e.target.value;
   const today = dataToday();
@@ -542,6 +582,14 @@ document.getElementById('dateRange').addEventListener('change', (e) => {
   }
   document.getElementById('startDate').value = start;
   document.getElementById('endDate').value = end;
+  // 快捷区间时同步月份下拉（本月/上月）
+  if (v === 'month' || v === 'last_month') {
+    document.getElementById('monthFilter').value = start.slice(0,7);
+  } else if (v === 'all') {
+    document.getElementById('monthFilter').value = '';
+  } else {
+    document.getElementById('monthFilter').value = '';
+  }
   applyFilter();
 });
 
@@ -553,6 +601,16 @@ document.getElementById('keyword').addEventListener('keydown', (e) => { if (e.ke
   const el = document.getElementById(id);
   el.addEventListener('change', () => {
     document.getElementById('dateRange').value = 'custom';
+    const s = document.getElementById('startDate').value;
+    const e = document.getElementById('endDate').value;
+    if (s && e && s.slice(0,7) === e.slice(0,7) && s.endsWith('-01')) {
+      const [y,m] = s.split('-').map(Number);
+      const last = fmtDate(new Date(y, m, 0));
+      if (e === last) document.getElementById('monthFilter').value = s.slice(0,7);
+      else document.getElementById('monthFilter').value = '';
+    } else {
+      document.getElementById('monthFilter').value = '';
+    }
     applyFilter();
   });
   el.addEventListener('click', (e) => { try { el.showPicker(); } catch (_) {} });
@@ -562,12 +620,13 @@ document.getElementById('orderPageSize').addEventListener('change', () => { ORDE
 window.addEventListener('resize', () => Object.values(charts).forEach(c => c.resize()));
 
 initCharts();
-// 默认加载本月（当前数据最新月，现为 11 月）
-document.getElementById('dateRange').value = 'month';
+// 默认加载最新月报表（现为 11 月），可用「选择月份」切换
 {
-  const [ms, me] = monthBounds(dataToday());
-  document.getElementById('startDate').value = ms;
-  document.getElementById('endDate').value = me;
+  const months = availableMonths();
+  const latest = months[0] || fmtDate(dataToday()).slice(0,7);
+  fillMonthFilter(latest);
+  setMonthRange(latest);
+  document.getElementById('dateRange').value = 'month';
 }
 applyFilter();
 </script>
