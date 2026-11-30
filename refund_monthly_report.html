@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>店铺退款率 · 月度报表</title>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#0ea5e9;--up:#dc2626;--down:#16a34a}
@@ -143,6 +144,7 @@ function productAgg(orders){
   return [...map.values()].sort((a,b)=>b.orders-a.orders||b.amount-a.amount);
 }
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function imgSrc(u){ return escapeHtml(String(u||'').trim()); }
 
 let currentView='products', currentKind='paid_refund', currentCtx=null;
 
@@ -165,14 +167,14 @@ function renderDrawer(){
   const kindLabel=currentKind==='paid_refund'?'付过款后关闭':(currentKind==='never_paid'?'从未付款关闭':'全部关闭');
   if(!orders.length){ body.innerHTML=`<div class="muted">该月无「${kindLabel}」订单</div>`; return; }
   if(currentView==='products'){
-    body.innerHTML=productAgg(orders).map(p=>`<div class="prod"><img src="${p.itemImgUrl||''}" onerror="this.style.opacity=.2"><div><div class="name">${escapeHtml(p.itemName)}</div><div class="meta">${kindLabel} ${p.orders} 笔 · 件数 ${p.qty} · 约 ${money(p.amount)}${p.itemId?' · ID '+escapeHtml(p.itemId):''}</div></div></div>`).join('');
+    body.innerHTML=productAgg(orders).map(p=>`<div class="prod"><img src="${imgSrc(p.itemImgUrl)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.style.background='#f3f4f6'"><div><div class="name">${escapeHtml(p.itemName)}</div><div class="meta">${kindLabel} ${p.orders} 笔 · 件数 ${p.qty} · 约 ${money(p.amount)}${p.itemId?' · ID '+escapeHtml(p.itemId):''}</div></div></div>`).join('');
   } else {
     body.innerHTML=orders.map(o=>{
       const names=(o.items||[]).map(it=>escapeHtml(it.itemName)+' ×'+(it.quantity||1)).join('；');
       const img=(o.items&&o.items[0]&&o.items[0].itemImgUrl)||o.itemImgUrl||'';
       const tag=o.closeKind==='paid_refund'?'<span class="tag tag-refund">付过款后关闭</span>':(o.closeKind==='never_paid'?'<span class="tag tag-never">从未付款关闭</span>':'<span class="tag">未知</span>');
       const rf=(o.items||[]).map(it=>it.refundFee).filter(x=>x!=null).map(x=>'¥'+x).join('/');
-      return `<div class="order"><div style="display:flex;gap:10px;align-items:flex-start"><img src="${img}" style="width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid #e5e7eb" onerror="this.style.opacity=.2"><div>${tag}<b>${escapeHtml(o.shopName)}</b> · ${escapeHtml(o.wdOrderId)}<div class="muted">${escapeHtml(o.orderTime)} → ${escapeHtml(o.updateDate||'')} · ${money(o.orderAmount)}${rf?' · refundFee '+rf:''}</div><div class="muted">${names||'无商品明细'}</div></div></div></div>`;
+      return `<div class="order"><div style="display:flex;gap:10px;align-items:flex-start"><img src="${imgSrc(img)}" referrerpolicy="no-referrer" loading="lazy" style="width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid #e5e7eb;background:#f3f4f6" onerror="this.onerror=null;this.removeAttribute('src')"><div>${tag}<b>${escapeHtml(o.shopName)}</b> · ${escapeHtml(o.wdOrderId)}<div class="muted">${escapeHtml(o.orderTime)} → ${escapeHtml(o.updateDate||'')} · ${money(o.orderAmount)}${rf?' · refundFee '+rf:''}</div><div class="muted">${names||'无商品明细'}</div></div></div></div>`;
     }).join('');
   }
 }
