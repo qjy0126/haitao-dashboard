@@ -212,7 +212,7 @@ const PROFIT_RULES = {
   "莉总-顶级版本": {type:"rate", rate:0.1, label:"销售×10%"},
   "温总": {type:"rate", rate:0.2, label:"三店合并·销售×20%"},
   "黄总-匠心工坊": {type:"rate", rate:0.2, label:"销售×20%"},
-  "黄总-匠心表业": {type:"minus_purchase", label:"(销售−采购)×0.92", taxRate:0.92}
+  "黄总-匠心表业": {type:"minus_purchase", label:"销售×0.92−采购", taxRate:0.92}
 };
 const REBATE_ENTRIES = [
   // 温总佣金回款
@@ -340,7 +340,7 @@ function calcShopIncome() {
     const rb = Math.round((rebate[name] || 0) * 100) / 100;
     let recv = null;
     if (rule && rule.type === "rate") recv = Math.round(sa * rule.rate * 100) / 100;
-    else if (rule && rule.type === "minus_purchase") recv = Math.round((sa - purchase) * 0.92 * 100) / 100;
+    else if (rule && rule.type === "minus_purchase") recv = Math.round((sa * 0.92 - purchase) * 100) / 100;
     const unpaid = recv != null ? Math.round((recv - rb) * 100) / 100 : null;
     return {name, rule: rule ? rule.label : "—", sales: sa, refund: rf, recv, rebate: rb, incomeEst: recv, unpaid};
   });
@@ -378,7 +378,7 @@ function openMonthOrders(shop, ym) {
     if (r != null) { recv += r; hasRecv = true; }
   });
   if (shop === "黄总-匠心表业") {
-    recv = Math.round((sales - monthPurchase(ym)) * 0.92 * 100) / 100;
+    recv = Math.round((sales * 0.92 - monthPurchase(ym)) * 100) / 100;
     hasRecv = true;
   } else {
     recv = Math.round(recv * 100) / 100;
@@ -398,7 +398,7 @@ function openMonthOrders(shop, ym) {
     const rf = orderRefundPart(o);
     let r = orderReceivable(shop, amt);
     let tip = PROFIT_RULES[shop] ? PROFIT_RULES[shop].label : "";
-    if (shop === "黄总-匠心表业") { r = null; tip = "表业应收：(销售−采购)×0.92"; }
+    if (shop === "黄总-匠心表业") { r = null; tip = "表业应收：销售×0.92−采购"; }
     return `<tr>
       <td>${o.orderTime || "—"}</td>
       <td>${o.wdOrderId || o.id || "—"}</td>
@@ -426,7 +426,7 @@ function renderMonthDeals() {
       const rule = PROFIT_RULES[shop];
       let recv = null;
       if (rule && rule.type === "rate") recv = Math.round(sales * rule.rate * 100) / 100;
-      else if (rule && rule.type === "minus_purchase") recv = Math.round((sales - monthPurchase(ym)) * 0.92 * 100) / 100;
+      else if (rule && rule.type === "minus_purchase") recv = Math.round((sales * 0.92 - monthPurchase(ym)) * 100) / 100;
       const rebate = Math.round(monthRebate(shop, ym) * 100) / 100;
       if (!sales && !refund && !rebate) return;
       const pending = recv == null ? null : Math.round((recv - rebate) * 100) / 100;
@@ -506,11 +506,11 @@ function renderArSummary() {
       <td style="font-weight:700">${e.channel || "—"}</td>
       <td>${e.note || "—"}</td>
       <td style="text-align:right;font-weight:600">$${Number(e.usd||0).toLocaleString()}</td>
-      <td style="text-align:right;font-weight:700;color:var(--down)">${money(e.amount)}</td>
+      <td style="text-align:right;font-weight:700;color:var(--up)">${money(e.amount)}</td>
     </tr>`).join("") + `<tr style="background:#fff7ed">
       <td colspan="3"><b>${monthTitle()} 合计</b></td>
       <td style="text-align:right;font-weight:700">$${pack.usd.toLocaleString()}</td>
-      <td style="text-align:right;font-weight:700;color:var(--down)">${money(pack.cny)}</td>
+      <td style="text-align:right;font-weight:700;color:var(--up)">${money(pack.cny)}</td>
     </tr>`;
     } else {
       kakoTb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">${monthTitle()}暂无代理渠道记录</td></tr>`;
@@ -609,12 +609,12 @@ function renderKakobuy() {
     <td style="text-align:right">${e.count != null ? e.count : "—"}</td>
     <td style="text-align:right">${e.unitUsd != null ? ("$" + Number(e.unitUsd).toLocaleString()) : "—"}</td>
     <td style="text-align:right;font-weight:600">$${Number(e.usd||0).toLocaleString()}</td>
-    <td style="text-align:right;font-weight:700;color:var(--down)">${money(e.amount)}</td>
+    <td style="text-align:right;font-weight:700;color:var(--up)">${money(e.amount)}</td>
   </tr>`).join("");
   tb.innerHTML = detail + `<tr style="background:#fff7ed">
     <td colspan="4"><b>${monthTitle()} 合计</b></td>
     <td style="text-align:right;font-weight:700">$${pack.usd.toLocaleString()}</td>
-    <td style="text-align:right;font-weight:700;color:var(--down)">${money(pack.cny)}</td>
+    <td style="text-align:right;font-weight:700;color:var(--up)">${money(pack.cny)}</td>
   </tr>`;
 }
 
