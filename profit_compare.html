@@ -121,14 +121,14 @@ footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
   <div class="rule-card"><b>莉总-顶级版本</b><span>销售额 = 已入库且非待付款/关闭/已退款<br>按可结算金额（已扣退款）· 应收 = 销售 × 0.1</span></div>
   <div class="rule-card"><b>温总（三店合并）</b><span>tl商品+Cultbuy / 我的小店 / 全量产品新店 合并一家<br>销售额 = 已入库，排除待付款/关闭/已退款，按可结算扣退款<br>应收款 = 销售额 × 0.2 · 9月回款等15号</span></div>
   <div class="rule-card"><b>黄总-匠心工坊</b><span>销售额 = 已入库（排除待付款/关闭/已退款，已扣退款）<br>应收款 = 销售额 × 0.2</span></div>
-  <div class="rule-card"><b>黄总-匠心表业</b><span>销售额 = 后台订单（已入库，排除待付款/关闭/已退款，已扣退款）<br>采购 = 1688实付（对照毛利）<br>应收款 = (销售额 − 采购) × 0.92</span></div>
+  <div class="rule-card"><b>黄总-匠心表业</b><span>销售额 = 后台订单（已入库，排除待付款/关闭/已退款，已扣退款）<br>采购 = 1688实付（对照毛利）<br>应收款 = 销售额 × 0.92 − 采购</span></div>
 </div>
 
 <section class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
   <div class="stat"><div class="lab">销售额（已入库·已扣退款）</div><div class="val"><span class="currency">¥</span><span id="statSales">0</span></div><div class="extra" id="statRange">已入库（排除待付款/关闭）</div><div class="extra" id="statRefund" style="color:#b91c1c;margin-top:2px">退款 ¥0</div></div>
   <div class="stat s3"><div class="lab">应收款</div><div class="val"><span class="currency">¥</span><span id="statReceivable">0</span></div><div class="extra">工坊按销售×20%</div></div>
   <div class="stat s4"><div class="lab">回款</div><div class="val"><span class="currency">¥</span><span id="statRebate">0</span></div><div class="extra">按发生日记入月度表</div></div>
-  <div class="stat s2"><div class="lab">Kakobuy 佣金奖励</div><div class="val"><span class="currency">¥</span><span id="statKakobuyCny">27,289.57</span></div><div class="extra">$4,067 · 单列不计店铺回款</div></div>
+  <div class="stat s2"><div class="lab" id="statKakobuyLab">代理渠道佣金</div><div class="val"><span class="currency">¥</span><span id="statKakobuyCny">0</span></div><div class="extra" id="statKakobuyExtra">单列不计店铺回款</div></div>
 </section>
 
 <section class="panel full">
@@ -162,37 +162,18 @@ footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
 </section>
 
 <section class="panel full" style="margin-top:14px;border:1px solid #fde68a;background:linear-gradient(180deg,#fffbeb 0%,#fff 48%)">
-  <h3><span class="ico">💵</span>Kakobuy 推广佣金回款（单列）</h3>
-  <div class="note" id="kakobuyNote">9月：$800 + $3,267 = $4,067 ≈ ¥27,289.57（汇率约6.71）｜与上方各店铺分开统计，不合并计入店铺回款合计</div>
+  <h3><span class="ico">💵</span>代理渠道佣金（单列）</h3>
+  <div class="note" id="kakobuyNote">按筛选月份展示｜Kakobuy / Hipobuy / Oopbuy｜不并入店铺回款</div>
   <table class="table" id="kakobuyTable">
     <thead><tr>
       <th>月份</th>
-      <th>日期</th>
+      <th>渠道</th>
       <th>说明</th>
-      <th style="text-align:right">美元金额</th>
+      <th style="text-align:right">人数/单价</th>
+      <th style="text-align:right">美元</th>
       <th style="text-align:right">约合人民币</th>
     </tr></thead>
-    <tbody>
-      <tr>
-        <td><b>9月</b></td>
-        <td>2026-09-30</td>
-        <td>9月推广佣金回款</td>
-        <td style="text-align:right;font-weight:600">$800</td>
-        <td style="text-align:right;font-weight:700;color:var(--down)">¥5,368.00</td>
-      </tr>
-      <tr>
-        <td><b>9月</b></td>
-        <td>2026-09-30</td>
-        <td>9月推广佣金回款</td>
-        <td style="text-align:right;font-weight:600">$3,267</td>
-        <td style="text-align:right;font-weight:700;color:var(--down)">¥21,921.57</td>
-      </tr>
-      <tr style="background:#fff7ed">
-        <td colspan="3"><b>Kakobuy 合计</b>（$800 + $3,267 = $4,067 × 6.71）</td>
-        <td style="text-align:right;font-weight:700">$4,067</td>
-        <td style="text-align:right;font-weight:700;color:var(--down)">¥27,289.57</td>
-      </tr>
-    </tbody>
+    <tbody></tbody>
   </table>
 </section>
 
@@ -238,7 +219,7 @@ const PROFIT_RULES = {
   "莉总-顶级版本": {type:"rate", rate:0.1, label:"销售×10%"},
   "温总": {type:"rate", rate:0.2, label:"三店合并·销售×20%"},
   "黄总-匠心工坊": {type:"rate", rate:0.2, label:"销售×20%"},
-  "黄总-匠心表业": {type:"minus_purchase", label:"(销售−采购)×0.92", taxRate:0.92}
+  "黄总-匠心表业": {type:"minus_purchase", label:"销售×0.92−采购", taxRate:0.92}
 };
 const STATUS_MAP = {"10":"待付款","20":"已付款待发货","30":"已发货","31":"部分发货","40":"已退款","50":"已完成","60":"已关闭"};
 // 销售额：排除待付款(10)/待发货(20)/关闭(60)；待发货单列
@@ -269,13 +250,34 @@ const KAKOBUY_REBATES = [
   {shop:"Kakobuy", date:"2026-09-30", amount:5368.0, note:"9月推广佣金回款 $800", usd:800, fx:6.71},
   {shop:"Kakobuy", date:"2026-09-30", amount:21921.57, note:"9月推广佣金回款 $3267", usd:3267, fx:6.71}
 ];
-const USD_CNY_RATE_NOTE = "约6.71";
+const KAKOBUY_MONTH_CHANNELS = {
+  "2026-10": {
+    fx: 6.7,
+    note: "10月推广结算（实际回款）· 汇率×6.7",
+    channels: [
+      {channel:"kakobuy1", usd:8324, note:"10月推广结算"},
+      {channel:"kakobuy2", usd:400, note:"10月推广结算"},
+      {channel:"hipobuy", usd:180, note:"10月推广结算"},
+      {channel:"oopbuy", usd:250, note:"10月推广结算"}
+    ]
+  },
+  "2026-11": {
+    fx: 6.7,
+    note: "11月下单预估 · 汇率×6.7",
+    channels: [
+      {channel:"Kakobuy", count:198, unitUsd:40, note:"本月下单 198×$40"},
+      {channel:"Hipobuy", count:10, unitUsd:15, note:"本月下单 10×$15"},
+      {channel:"Oopbuy", count:7, unitUsd:30, note:"本月下单 7×$30"}
+    ]
+  }
+};
+const USD_CNY_RATE_NOTE = "约6.7";
 
 
 
 const SALES_END_DATE = ""; // 不再封顶，含10月及之后
 const MONTH_KEYS = ["2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"];
-const MONTH_LABEL = {"2026-04":"4月","2026-05":"5月","2026-06":"6月","2026-07":"7月","2026-08":"8月","2026-09":"9月","2026-10":"10月"};
+const MONTH_LABEL = {"2026-04":"4月","2026-05":"5月","2026-06":"6月","2026-07":"7月","2026-08":"8月","2026-09":"9月","2026-10":"10月","2026-11":"11月"};
 const MONTH_SHOPS = ["莉总-顶级版本","温总","黄总-匠心工坊","黄总-匠心表业"];
 
 
@@ -365,7 +367,7 @@ function openMonthOrders(shop, ym) {
       if ((o.day || "").slice(0, 7) !== ym) return;
       purchase += (o.payAmount || 0);
     });
-    recv = Math.round((sales - purchase) * 0.92 * 100) / 100;
+    recv = Math.round((sales * 0.92 - purchase) * 100) / 100;
     hasRecv = true;
   } else {
     recv = Math.round(recv * 100) / 100;
@@ -389,7 +391,7 @@ function openMonthOrders(shop, ym) {
     const rf = orderRefundPart(o);
     let r = orderReceivable(shop, amt);
     let tip = PROFIT_RULES[shop] ? PROFIT_RULES[shop].label : "";
-    if (shop === "黄总-匠心表业") { r = null; tip = "表业应收：(销售−采购)×0.92"; }
+    if (shop === "黄总-匠心表业") { r = null; tip = "表业应收：销售×0.92−采购"; }
     if (r == null && shop === "黄总-匠心工坊") tip = "工坊×20%应收";
     return `<tr>
       <td>${o.orderTime || "—"}</td>
@@ -403,39 +405,97 @@ function openMonthOrders(shop, ym) {
   document.getElementById("orderModal").classList.add("show");
 }
 
-function renderKakobuyDetails() {
-  const rows = (KAKOBUY_REBATES || []).slice().sort((a,b) => a.date < b.date ? -1 : 1);
-  // 仅展示 4—9 月区间内
-  const filtered = rows.filter(e => {
-    const ym = (e.date || "").slice(0, 7);
-    return MONTH_KEYS.includes(ym);
-  });
-  const usdSum = filtered.reduce((s,e)=>s+(e.usd||0),0);
-  const cnySum = filtered.reduce((s,e)=>s+(e.amount||0),0);
-  const cnyEl = document.getElementById('statKakobuyCny');
-  if (cnyEl) cnyEl.textContent = (Math.round(cnySum*100)/100).toLocaleString();
-  const note = document.getElementById('kakobuyNote');
-  if (note) {
-    note.textContent = `单列统计｜共 ${filtered.length} 笔｜美元合计 $${usdSum.toLocaleString()}｜约合人民币 ¥${Math.round(cnySum*100)/100}（${USD_CNY_RATE_NOTE}）｜不并入上方店铺回款合计`;
+function channelRowsForMonth(ym) {
+  const conf = KAKOBUY_MONTH_CHANNELS[ym];
+  if (conf && conf.channels) {
+    const fx = conf.fx || 6.7;
+    return conf.channels.map(c => {
+      const usd = c.usd != null
+        ? Math.round(Number(c.usd) * 100) / 100
+        : Math.round(Number(c.count || 0) * Number(c.unitUsd || 0) * 100) / 100;
+      return {
+        ym,
+        channel: c.channel,
+        note: c.note || "",
+        count: c.count != null ? c.count : null,
+        unitUsd: c.unitUsd != null ? c.unitUsd : null,
+        usd,
+        amount: Math.round(usd * fx * 100) / 100,
+        fx
+      };
+    });
   }
-  const tb = document.querySelector('#kakobuyTable tbody');
+  if (ym === "2026-09") {
+    return (KAKOBUY_REBATES || []).filter(e => (e.date || "").slice(0, 7) === "2026-09").map(e => ({
+      ym,
+      channel: "Kakobuy",
+      note: e.note || "佣金回款",
+      count: null,
+      unitUsd: null,
+      usd: e.usd || 0,
+      amount: e.amount || 0,
+      fx: e.fx || 6.71
+    }));
+  }
+  return [];
+}
+
+function monthsInFilter() {
+  const start = document.getElementById("startDate").value;
+  const end = document.getElementById("endDate").value;
+  const all = ["2026-09", "2026-10", "2026-11"];
+  if (!start && !end) return all.slice();
+  return all.filter(ym => {
+    const ms = ym + "-01";
+    const me = ym + "-31";
+    if (start && me < start) return false;
+    if (end && ms > end) return false;
+    return true;
+  });
+}
+
+function renderKakobuyDetails() {
+  const months = monthsInFilter();
+  let rows = [];
+  months.forEach(ym => { rows = rows.concat(channelRowsForMonth(ym)); });
+  const usdSum = Math.round(rows.reduce((s, r) => s + (r.usd || 0), 0) * 100) / 100;
+  const cnySum = Math.round(rows.reduce((s, r) => s + (r.amount || 0), 0) * 100) / 100;
+  const fx = rows[0] ? rows[0].fx : 6.7;
+
+  const cnyEl = document.getElementById("statKakobuyCny");
+  const extraEl = document.getElementById("statKakobuyExtra");
+  const labEl = document.getElementById("statKakobuyLab");
+  if (cnyEl) cnyEl.textContent = (Math.round(cnySum * 100) / 100).toLocaleString();
+  if (extraEl) extraEl.textContent = rows.length ? (`$${usdSum.toLocaleString()} · ×${fx} · 单列不计店铺回款`) : "筛选区间暂无佣金";
+  if (labEl) labEl.textContent = months.length === 1 ? (`${MONTH_LABEL[months[0]] || months[0]}代理渠道佣金`) : "代理渠道佣金";
+
+  const note = document.getElementById("kakobuyNote");
+  if (note) {
+    note.textContent = rows.length
+      ? `筛选月份：${months.map(m => MONTH_LABEL[m] || m).join("、")}｜合计 $${usdSum.toLocaleString()} ≈ ¥${cnySum.toLocaleString()}（汇率×${fx}）｜不并入店铺回款`
+      : "筛选区间暂无代理渠道佣金记录";
+  }
+
+  const MONTH_LABEL_FALLBACK = Object.assign({"2026-09":"9月","2026-10":"10月","2026-11":"11月"}, MONTH_LABEL || {});
+  const tb = document.querySelector("#kakobuyTable tbody");
   if (!tb) return;
-  const MONTH_LABEL_FALLBACK = MONTH_LABEL;
-  tb.innerHTML = filtered.length ? filtered.map(e => {
-    const ym = (e.date || "").slice(0, 7);
-    const usd = e.usd != null ? e.usd : (e.fx ? Math.round((e.amount/e.fx)*100)/100 : null);
+  tb.innerHTML = rows.length ? rows.map(e => {
+    const people = (e.count != null || e.unitUsd != null)
+      ? `${e.count != null ? e.count : "—"} × ${e.unitUsd != null ? ("$" + e.unitUsd) : "—"}`
+      : "—";
     return `<tr>
-      <td><b>${MONTH_LABEL_FALLBACK[ym]||ym}</b></td>
-      <td>${e.date||'—'}</td>
-      <td>${e.note||'—'}</td>
-      <td style="text-align:right;font-weight:600">${usd!=null ? ('$'+Number(usd).toLocaleString()) : '—'}</td>
-      <td style="text-align:right;font-weight:700;color:var(--down)">¥${Number(e.amount||0).toLocaleString()}</td>
+      <td><b>${MONTH_LABEL_FALLBACK[e.ym] || e.ym}</b></td>
+      <td style="font-weight:700">${e.channel}</td>
+      <td>${e.note || "—"}</td>
+      <td style="text-align:right">${people}</td>
+      <td style="text-align:right;font-weight:600">$${Number(e.usd || 0).toLocaleString()}</td>
+      <td style="text-align:right;font-weight:700;color:var(--up)">¥${Number(e.amount || 0).toLocaleString()}</td>
     </tr>`;
-  }).join('') + `<tr style="background:#fff7ed">
-      <td colspan="3"><b>Kakobuy 合计</b></td>
+  }).join("") + `<tr style="background:#fff7ed">
+      <td colspan="4"><b>合计</b></td>
       <td style="text-align:right;font-weight:700">$${usdSum.toLocaleString()}</td>
-      <td style="text-align:right;font-weight:700;color:var(--down)">¥${Math.round(cnySum*100)/100}</td>
-    </tr>` : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">暂无 Kakobuy 回款记录</td></tr>';
+      <td style="text-align:right;font-weight:700;color:var(--up)">¥${cnySum.toLocaleString()}</td>
+    </tr>` : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">暂无代理渠道佣金记录</td></tr>';
 }
 
 function renderMonthlyDetails() {
@@ -477,7 +537,7 @@ function renderMonthlyDetails() {
     const rule = PROFIT_RULES[shop];
     if (!rule || rule.type === 'sales_only') return null;
     if (rule.type === 'rate') return Math.round(sales * rule.rate * 100) / 100;
-    if (rule.type === 'minus_purchase') return Math.round((sales - (purchaseByMonth[ym] || 0)) * 0.92 * 100) / 100;
+    if (rule.type === 'minus_purchase') return Math.round((sales * 0.92 - (purchaseByMonth[ym] || 0)) * 100) / 100;
     return 0;
   }
 
@@ -632,7 +692,7 @@ function calcProfitRows(list) {
       baseProfit = Math.round(sales * rule.rate * 100) / 100;
     } else {
       purchase = Math.round(purchaseTotal * 100) / 100;
-      baseProfit = Math.round((sales - purchase) * 0.92 * 100) / 100;
+      baseProfit = Math.round((sales * 0.92 - purchase) * 100) / 100;
     }
     const profit = Math.round((baseProfit + rebate) * 100) / 100;
     const rate = (showReceivable && sales > 0) ? (baseProfit / sales * 100) : 0;
@@ -676,6 +736,7 @@ function applyFilter() {
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">无匹配数据</td></tr>';
 
   renderMonthlyDetails();
+  renderKakobuyDetails();
 }
 
 
